@@ -1,0 +1,44 @@
+# Smoke test: the whole pipeline on small SIMULATED data.
+# Runs on a laptop CPU in roughly 15 minutes. Use it to check that everything
+# is installed and working before starting the real experiment.
+#
+#     python run.py all --config config_smoke.yaml
+#
+# The numbers it produces are about simulated data and training runs that are
+# far too short. They test the code, they are not results.
+
+work_dir: results/smoke
+
+dataset:
+  name: synthetic
+  synthetic:
+    n_cells: 8000
+    n_donors: 4
+    seed: 1
+
+design:
+  mode: by_group
+  seeds_per_replicate: 3
+
+titration:
+  enabled: true
+  cell_types: ["B naive"]
+  levels: [60, 20]
+  n_replicates: 2
+  seeds_per_replicate: 2
+
+rarity:
+  min_cells: 5
+
+preprocessing:
+  n_top_genes: 600
+
+methods:
+  totalvi:
+    max_epochs: 40
+  scmodal:
+    training_steps: 150
+    batch_size: 200
+
+stats:
+  n_bootstrap: 500

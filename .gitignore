@@ -1,0 +1,13 @@
+# Downloaded by setup_scmodal.sh; carries its own licences
+third_party/
+
+# Pipeline output and data
+results/
+data/
+*.h5ad
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
