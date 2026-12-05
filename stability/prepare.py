@@ -33,6 +33,7 @@ def prepare(cfg):
     adata.var_names = adata.var_names.astype(str)
     adata.var_names_make_unique()
 
+    data.check_raw_counts(adata, cfg["dataset"]["counts_layer"])
     data.add_standard_columns(adata, cfg)
     proteins = data.protein_frame(adata, cfg["dataset"]["protein_obsm_key"])
     if cfg["dataset"]["aggregate_duplicate_proteins"]:

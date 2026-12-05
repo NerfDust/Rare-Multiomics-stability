@@ -25,12 +25,27 @@ plus a naive PCA baseline and a deliberately noisy positive control.
 | 3. evaluate | `python run.py evaluate --config config_smoke.yaml` | smoke test passes |
 | 4. analyze | `python run.py analyze --config config_smoke.yaml` | smoke test passes; both control checks pass |
 
-Nothing has been run on real data yet.
+Nothing has been run on real data yet. `config_hao.yaml` is ready for the real
+experiment; the easiest way to run it is `colab_pipeline.ipynb` on a free
+Colab T4 GPU (results are saved to Google Drive, and the run resumes across
+sessions).
+
+## Tests
+
+```bash
+pip install pytest
+pytest -q tests      # 16 tests, under a minute
+```
+
+They check the building blocks against hand-worked answers, run the analysis
+on a made-up table with a known answer, and run the whole pipeline on tiny
+simulated data with the two fast control methods.
 
 ## Install
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
+pip install -U setuptools wheel   # older setuptools cannot build annoy
 pip install scanpy mudata muon scvi-tools leidenalg igraph annoy umap-learn statsmodels pyyaml matplotlib
 bash setup_scmodal.sh   # fetches scMODAL and the protein-gene table (not bundled: own licences)
 ```
@@ -40,6 +55,9 @@ bash setup_scmodal.sh   # fetches scMODAL and the protein-gene table (not bundle
 ```
 run.py                 command line entry point
 config_smoke.yaml      small simulated test setup
+config_hao.yaml        the real experiment: Hao et al. 2021 PBMC atlas, day 0, one dataset per donor
+colab_pipeline.ipynb   runs everything on Google Colab
+tests/                 pytest tests
 setup_scmodal.sh       downloads scMODAL + MaxFuse protein-gene table into third_party/
 stability/
   config.py            every setting, with defaults

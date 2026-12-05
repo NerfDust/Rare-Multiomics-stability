@@ -1,0 +1,75 @@
+# The real experiment: Hao et al. (2021) PBMC CITE-seq atlas.
+#
+#     python run.py all --config config_hao.yaml
+#     python run.py integrate --config config_hao.yaml --design titration   (then evaluate, analyze)
+#
+# The file (about 2 GB) is downloaded on first use from the scvi-tools example
+# data server. It is the same object scvi-tools loads with
+# scvi.data.pbmc_seurat_v4_cite_seq(): 161,764 cells from 8 donors (P1-P8),
+# each sampled at days 0, 3 and 7 after HIV vaccination, with 228 antibodies
+# and expert labels at three levels (celltype.l1 / l2 / l3). Low-quality
+# cells and doublets were already removed by the scvi-tools authors, so the
+# QC filters below are left off.
+#
+# Design choices, and why:
+#   * One replicate dataset per donor (8), using day 0 only. Mixing days would
+#     add a vaccination effect to the "dataset" variation. Each donor's day-0
+#     sample has roughly 6,000-7,000 cells.
+#   * Labels: celltype.l2 (31 types). Fine enough to contain several rare
+#     types (ASDC, cDC1, ILC, dnT, Plasmablast, NK Proliferating, ...), coarse
+#     enough that most types are present in every donor.
+#   * 4 seeds per donor: 32 runs per method. More seeds per donor give a
+#     better estimate of the seed variance than more donors would.
+#
+# Compute: with a GPU (Colab T4), one donor takes roughly 30-45 minutes for
+# all five methods and four seeds, so the main design is about 4-6 hours in
+# total. The integrate step can be stopped and restarted at any time.
+
+work_dir: results/hao
+
+dataset:
+  name: hao_pbmc
+  path: data/pbmc_seurat_v4.h5ad
+  cell_type_key: celltype.l2
+  group_key: donor
+  batch_key: null
+  protein_obsm_key: protein_counts
+  counts_layer: null
+  subset:
+    time: ["0"]
+  exclude_cell_types: ["Doublet"]
+  # Several antibodies come in two clones, e.g. CD3-1 and CD3-2. Summing
+  # them avoids counting the same protein twice.
+  aggregate_duplicate_proteins: true
+  protein_gene_links: third_party/protein_gene_conversion.csv
+
+design:
+  mode: by_group
+  seeds_per_replicate: 4
+  stratified: true
+
+titration:
+  enabled: true
+  # Two abundant types with clear identities, one lymphoid and one myeloid.
+  cell_types: ["B naive", "CD16 Mono"]
+  levels: [300, 100, 30, 10]
+  n_replicates: 3
+  seeds_per_replicate: 3
+
+rarity:
+  rare_max_fraction: 0.01
+  min_cells: 10
+  min_replicates: 3
+
+preprocessing:
+  n_top_genes: 4000
+
+methods:
+  totalvi:
+    # null = scvi-tools' own choice (400 epochs at this size), with early stopping.
+    max_epochs: null
+  scmodal:
+    training_steps: 10000
+
+stats:
+  n_bootstrap: 2000

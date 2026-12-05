@@ -175,7 +175,11 @@ def quality_mask(adata, proteins, cfg):
     for column, allowed in dataset["subset"].items():
         _require_column(adata, column, "dataset.subset")
         values = adata.obs[column].astype(str).to_numpy()
-        apply(f"{column} in {allowed}", np.isin(values, [str(a) for a in allowed]))
+        passes = np.isin(values, [str(a) for a in allowed])
+        if not passes.any():
+            raise ValueError(f"dataset.subset: no cell has {column} in {allowed}. "
+                             f"Values found: {sorted(set(values))[:20]}")
+        apply(f"{column} in {allowed}", passes)
 
     if dataset["exclude_cell_types"]:
         apply("not an excluded cell type", ~np.isin(labels, dataset["exclude_cell_types"]))
@@ -200,6 +204,22 @@ def quality_mask(adata, proteins, cfg):
         apply("mitochondrial percentage below maximum", pct_mt < qc["max_pct_mt"])
 
     return keep, pd.DataFrame(report)
+
+
+def check_raw_counts(adata, layer=None, n_check=2000):
+    """Stop early if the RNA matrix does not hold raw counts.
+
+    totalVI models raw counts, and normalised values would silently give
+    wrong results. Checks a sample of cells for non-negative whole numbers.
+    """
+    counts = counts_matrix(adata[: min(n_check, adata.n_obs)], layer)
+    values = counts.data if sparse.issparse(counts) else np.asarray(counts).ravel()
+    if values.size and (values.min() < 0 or not np.allclose(values, np.round(values))):
+        where = f"layer '{layer}'" if layer else "adata.X"
+        raise ValueError(
+            f"{where} does not look like raw counts (found negative or non-integer values). "
+            f"Set dataset.counts_layer to the layer that holds raw counts. "
+            f"Available layers: {list(adata.layers.keys())}")
 
 
 def cell_type_table(labels, rare_max_fraction):
