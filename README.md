@@ -21,9 +21,9 @@ plus a naive PCA baseline and a deliberately noisy positive control.
 | Step | Command | State |
 |---|---|---|
 | 1. prepare | `python run.py prepare --config config_smoke.yaml` | tested on simulated data |
-| 2. integrate | `python run.py integrate --config config_smoke.yaml` | each method tested alone; runner not yet run |
-| 3. evaluate | `python run.py evaluate --config config_smoke.yaml` | written, not yet run |
-| 4. analyze | `python run.py analyze --config config_smoke.yaml` | statistics written; `analyze.py` and figures not yet written |
+| 2. integrate | `python run.py integrate --config config_smoke.yaml` | smoke test passes (all 5 methods, main + titration) |
+| 3. evaluate | `python run.py evaluate --config config_smoke.yaml` | smoke test passes |
+| 4. analyze | `python run.py analyze --config config_smoke.yaml` | smoke test passes; both control checks pass |
 
 Nothing has been run on real data yet.
 
@@ -54,6 +54,26 @@ stability/
   metrics.py           per-cell-type preservation scores
   evaluate.py          step 3
   stats.py             variance components and hypothesis tests
+  analyze.py           step 4: runs the statistics, writes tables + summary_<design>.md
+  figures.py           thesis figures (called by analyze.py)
+```
+
+## Outputs of the analyze step
+
+Under `<work_dir>/tables/`: `summary_main.md` (plain-language summary of the
+headline numbers), `variability_main.csv` (seed / dataset / total SD for every
+method, cell type and metric), the method comparison and rare-vs-abundant test
+tables, and `controls_main.csv` (the deterministic baseline must show zero
+seed-to-seed spread and the noisy control must not; if either fails, the
+pipeline is broken). Under `<work_dir>/figures/`: figures 1 to 5 plus
+supplementary figures, as PNG and PDF.
+
+Run the titration experiment after the main one:
+
+```bash
+python run.py integrate --config config_smoke.yaml --design titration
+python run.py evaluate  --config config_smoke.yaml --design titration
+python run.py analyze   --config config_smoke.yaml --design titration
 ```
 
 ## Data

@@ -35,7 +35,11 @@ def pca_embedding(adata, seed, n_pcs_rna, n_pcs_protein):
 
 
 def run_pca_concat(adata, seed, settings, context):
-    rna_pcs, protein_pcs = pca_embedding(adata, seed, settings["n_pcs_rna"], settings["n_pcs_protein"])
+    # The PCA always uses seed 0. ARPACK's starting vector depends on the
+    # seed, and in the smoke test that alone moved a few near-tied neighbours,
+    # which Leiden then turned into a cluster F1 change of up to 0.08 for a
+    # rare type. This baseline must have no randomness at all, so it is fixed.
+    rna_pcs, protein_pcs = pca_embedding(adata, 0, settings["n_pcs_rna"], settings["n_pcs_protein"])
     embedding = np.hstack([_standardise(rna_pcs), _standardise(protein_pcs)])
     return {"embedding": embedding, "knn": None, "extra": {}, "info": {}}
 

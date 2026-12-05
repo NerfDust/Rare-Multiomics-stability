@@ -94,6 +94,15 @@ def variance_components(values, groups):
             # One run per group: seed and replicate variation cannot be told apart.
             var_replicate = np.nan
 
+    # Floating-point round-off can leave variances like 1e-33 where the true
+    # value is exactly 0. Treat those as 0, so that a method with no
+    # randomness does not get a spurious ranking in the rank-based tests.
+    tiny = 1e-20
+    if not np.isnan(var_seed) and var_seed < tiny:
+        var_seed = 0.0
+    if not np.isnan(var_replicate) and var_replicate < tiny:
+        var_replicate = 0.0
+
     var_total = var_seed + var_replicate if not (np.isnan(var_seed) or np.isnan(var_replicate)) else np.nan
     return {
         "mean": float(grand_mean),
