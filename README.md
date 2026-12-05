@@ -30,6 +30,13 @@ experiment; the easiest way to run it is `colab_pipeline.ipynb` on a free
 Colab T4 GPU (results are saved to Google Drive, and the run resumes across
 sessions).
 
+## Example output
+
+`examples/smoke_test/` holds the figures and summaries from the smoke test,
+with an explanation of every figure. They come from **simulated** data and
+very short training runs: they show what the pipeline produces and how to read
+it, and are not results.
+
 ## Tests
 
 ```bash
